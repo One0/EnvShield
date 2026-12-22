@@ -1,24 +1,40 @@
 # EnvShield
 
-Native macOS secret manager and `.env` launcher backed by macOS Keychain and Touch ID.
+Native macOS secret manager and `.env` launcher built in **Swift 6**, backed by **macOS Keychain**, **Touch ID**, and an in-memory CLI injector.
 
-## Status
-Work in progress — Milestone 0 (repository & core package setup).
+## Architecture
 
-## Planned Features
-- **Encrypted Storage:** Secrets stored in macOS Keychain (no plaintext `.env` files on disk).
-- **Touch ID Protection:** Biometric unlock via `LocalAuthentication`.
-- **In-Memory Injection (CLI):** Run commands with secrets injected only into the child process (`envshield run`).
-- **Menu Bar App:** Quick profile switching and auto-clearing concealed clipboard copies.
-- **Unprotected `.env` Watcher:** Local `FSEvents` alerts for ignored or exposed secret files.
+- **`Sources/EnvShieldCore`** — Pure domain library with strict concurrency:
+  - `SecretStore` protocol + `KeychainStore` (`Security.framework`) + `InMemorySecretStore` (`actor` for tests)
+  - `ProcessLauncher` — merges secrets into child process memory (`envshield run`)
+  - `EnvFileScanner` — detects `.env` / `.env.*` files not covered by `.gitignore`
+- **`Sources/envshield-cli`** — Zero-dependency CLI (`set`, `get`, `list`, `delete`, `run`)
+- **`Sources/EnvShieldApp`** — Native SwiftUI `MenuBarExtra` app with `LocalAuthentication` (Touch ID) and concealed, auto-clearing clipboard (`15s`)
+- **`Tests/EnvShieldCoreTests`** — Automated test suite using **Swift Testing**
+- **`docs/THREAT_MODEL.md`** — Security boundaries, mitigations, and residual risks
 
-## Development
+## Quick Start
+
 ```bash
+# Build & test
 swift build
 swift test
-swift run envshield
+
+# Store a secret (reads from hidden prompt or stdin)
+echo "dev-secret-value" | swift run envshield set myproject API_KEY --env dev
+
+# List secret identifiers (values are never printed)
+swift run envshield list myproject --env dev
+
+# Run a command with secrets injected into memory only
+swift run envshield run myproject --env dev -- /bin/sh -c 'echo "$API_KEY"'
+
+# Launch the Menu Bar app
+swift run EnvShieldApp
 ```
+
+See docs/THREAT_MODEL.md for details on Keychain accessibility, clipboard handling, and residual risks.
 
 ## License
 
-Licensed under the Apache License, Version 2.0. See [NOTICE](NOTICE).
+Apache 2.0
