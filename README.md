@@ -1,5 +1,10 @@
 # EnvShield
 
+![CI](https://github.com/One0/EnvShield/actions/workflows/ci.yml/badge.svg)
+![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-macOS-black?logo=apple)
+![License](https://img.shields.io/badge/license-Apache%202.0-blue)
+
 Native macOS secret manager and `.env` launcher built in **Swift 6**, backed by **macOS Keychain**, **Touch ID**, and an in-memory CLI injector.
 
 ## Architecture
