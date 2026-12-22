@@ -77,7 +77,7 @@ public actor KeychainStore: SecretStore {
     }
 
     public func listIdentifiers(project: String, environment: String?) async throws -> [SecretIdentifier] {
-        var query: [String: Any] = [
+        let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecReturnAttributes as String: true,
